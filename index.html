@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eZQuiz - Play Together!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            background-color: #16213e;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            text-align: center;
+            max-width: 90%;
+            width: 600px;
+            box-sizing: border-box;
+            position: relative;
+        }
+        h1 {
+            color: #0f3460;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: #e94560;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .button-group button {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .button-group button:hover {
+            background-color: #ba374d;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #0f3460;
+            background-color: #0f3460;
+            color: #e0e0e0;
+            width: calc(100% - 24px);
+            max-width: 300px;
+            font-size: 1em;
+        }
+        .input-group input::placeholder {
+            color: #a0a0a0;
+        }
+        .input-group button {
+            background-color: #0f3460;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-left: 10px;
+        }
+        .input-group button:hover {
+            background-color: #0a2647;
+        }
+        #qrCode {
+            margin: 20px auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        #playersList {
+            list-style: none;
+            padding: 0;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            margin-top: 20px;
+            background-color: #0f3460;
+        }
+        #playersList li {
+            padding: 10px;
+            border-bottom: 1px solid #1a1a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #playersList li:last-child {
+            border-bottom: none;
+        }
+        .question-options button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #0f3460;
+            color: white;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .question-options button:hover {
+            background-color: #0a2647;
+            border-color: #e94560;
+        }
+        .question-options button.selected {
+            background-color: #e94560;
+            border-color: #e94560;
+        }
+        .question-options button.correct {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .question-options button.wrong {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .timer {
+            font-size: 2em;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .leaderboard-table th, .leaderboard-table td {
+            border: 1px solid #0f3460;
+            padding: 10px;
+            text-align: left;
+        }
+        .leaderboard-table th {
+            background-color: #0f3460;
+            color: #e94560;
+        }
+        .leaderboard-table tr:nth-child(even) {
+            background-color: #1a1a2e;
+        }
+        .hidden {
+            display: none;
+        }
+        .host-pin {
+            font-size: 3em;
+            font-weight: bold;
+            color: #e94560;
+            margin: 20px 0;
+        }
+        .player-name-input {
+            margin-top: 20px;
+        }
+        .player-name-input input {
+            width: calc(100% - 24px);
+            max-width: 300px;
+        }
+        .player-name-input button {
+            margin-top: 10px;
+            background-color: #0f3460;
+        }
+        .player-name-input button:hover {
+            background-color: #0a2647;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="welcomeScreen">
+            <h1>eZQuiz</h1>
+            <p>Join or host a quiz game!</p>
+            <div class="button-group">
+                <button id="hostBtn">Host Game</button>
+                <button id="playerBtn">Join Game</button>
+            </div>
+        </div>
+
+        <div id="hostLobbyScreen" class="hidden">
+            <h2>Host Game</h2>
+            <p>Share this PIN and QR code with your players:</p>
+            <div class="host-pin" id="hostPinDisplay"></div>
+            <div id="qrCode"></div>
+            <h3>Players Joined:</h3>
+            <ul id="playersList"></ul>
+            <button id="startQuizBtn" class="hidden">Start Quiz</button>
+        </div>
+
+        <div id="playerJoinScreen" class="hidden">
+            <h2>Join Game</h2>
+            <div class="input-group">
+                <input type="text" id="playerNameInput" placeholder="Enter your name">
+            </div>
+            <div class="input-group">
+                <input type="text" id="gamePinInput" placeholder="Enter Game PIN">
+                <button id="joinGameBtn">Join</button>
+            </div>
+            <p id="playerStatus"></p>
+        </div>
+
+        <div id="playerWaitingScreen" class="hidden">
+            <h2>Waiting for Host...</h2>
+            <p>You have joined the game as <span id="waitingPlayerName"></span>. The host will start the quiz shortly.</p>
+        </div>
+
+        <div id="quizScreen" class="hidden">
+            <div class="timer" id="quizTimer"></div>
+            <h2 id="questionText"></h2>
+            <div class="question-options" id="optionsContainer">
+                <!-- Options will be dynamically loaded here -->
+            </div>
+            <p id="playerQuizStatus"></p>
+        </div>
+
+        <div id="leaderboardScreen" class="hidden">
+            <h2>Leaderboard</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Leaderboard data will be dynamically loaded here -->
+                </tbody>
+            </table>
+            <button id="playAgainBtn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const hostLobbyScreen = document.getElementById('hostLobbyScreen');
+        const playerJoinScreen = document.getElementById('playerJoinScreen');
+        const playerWaitingScreen = document.getElementById('playerWaitingScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const leaderboardScreen = document.getElementById('leaderboardScreen');
+
+        const hostBtn = document.getElementById('hostBtn');
+        const playerBtn = document.getElementById('playerBtn');
+        const hostPinDisplay = document.getElementById('hostPinDisplay');
+        const qrCodeDiv = document.getElementById('qrCode');
+        const playersList = document.getElementById('playersList');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        const playerNameInput = document.getElementById('playerNameInput');
+        const gamePinInput = document.getElementById('gamePinInput');
+        const joinGameBtn = document.getElementById('joinGameBtn');
+        const playerStatus = document.getElementById('playerStatus');
+        const waitingPlayerName = document.getElementById('waitingPlayerName');
+        const quizTimer = document.getElementById('quizTimer');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const playerQuizStatus = document.getElementById('playerQuizStatus');
+        const leaderboardBody = document.getElementById('leaderboardBody');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        let gamePin = '';
+        let isHost = false;
+        let playerName = '';
+        let players = {}; // { id: { name, score } }
+        let currentQuestionIndex = 0;
+        let quizInterval;
+        let questionTimer = 15; // seconds per question
+        let currentTimer = questionTimer;
+        let selectedAnswer = null;
+
+        const quizQuestions = [
+            {
+                question: "What is the capital of France?",
+                options: ["Berlin", "Madrid", "Paris", "Rome"],
+                answer: "Paris"
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Earth", "Mars", "Jupiter", "Venus"],
+                answer: "Mars"
+            },
+            {
+                question: "What is 2 + 2?",
+                options: ["3", "4", "5", "6"],
+                answer: "4"
+            },
+            {
+                question: "What is the largest ocean on Earth?",
+                options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+                answer: "Pacific"
+            }
+        ];
+
+        // BroadcastChannel for inter-tab communication
+        const quizChannel = new BroadcastChannel('eZQuizChannel');
+
+        function showScreen(screen) {
+            welcomeScreen.classList.add('hidden');
+            hostLobbyScreen.classList.add('hidden');
+            playerJoinScreen.classList.add('hidden');
+            playerWaitingScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            leaderboardScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        function generatePin() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        function generateQRCode(text) {
+            qrCodeDiv.innerHTML = ''; // Clear previous QR
+            new QRCode(qrCodeDiv, {
+                text: text,
+                width: 128,
+                height: 128,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+
+        // Host Functions
+        hostBtn.addEventListener('click', () => {
+            isHost = true;
+            gamePin = generatePin();
+            hostPinDisplay.textContent = gamePin;
+            generateQRCode(gamePin);
+            showScreen(hostLobbyScreen);
+            quizChannel.postMessage({ type: 'HOST_CREATED', pin: gamePin });
+            players[getUniquePlayerId()] = { name: 'Host', score: 0 }; // Host is also a player
+            updatePlayersList();
+        });
+
+        startQuizBtn.addEventListener('click', () => {
+            if (isHost && Object.keys(players).length > 1) { // At least one player plus host
+                currentQuestionIndex = 0;
+                quizChannel.postMessage({ type: 'START_QUIZ', questions: quizQuestions });
+                startQuestion();
+            } else if (isHost && Object.keys(players).length <= 1) {
+                alert('Need at least one player to start the quiz!');
+            }
+        });
+
+        function updatePlayersList() {
+            playersList.innerHTML = '';
+            for (const id in players) {
+                const li = document.createElement('li');
+                li.textContent = players[id].name;
+                playersList.appendChild(li);
+            }
+            if (isHost && Object.keys(players).length > 1) {
+                startQuizBtn.classList.remove('hidden');
+            } else if (isHost) {
+                startQuizBtn.classList.add('hidden');
+            }
+        }
+
+        function startQuestion() {
+            if (currentQuestionIndex < quizQuestions.length) {
+                showScreen(quizScreen);
+                const questionData = quizQuestions[currentQuestionIndex];
+                questionText.textContent = questionData.question;
+                optionsContainer.innerHTML = '';
+                selectedAnswer = null;
+                playerQuizStatus.textContent = '';
+
+                questionData.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.addEventListener('click', () => selectOption(option));
+                    optionsContainer.appendChild(button);
+                });
+
+                currentTimer = questionTimer;
+                quizTimer.textContent = `Time: ${currentTimer}s`;
+                quizInterval = setInterval(handleTimer, 1000);
+
+                quizChannel.postMessage({ type: 'NEW_QUESTION', question: questionData, questionIndex: currentQuestionIndex });
+            } else {
+                endQuiz();
+            }
+        }
+
+        function handleTimer() {
+            currentTimer--;
+            quizTimer.textContent = `Time: ${currentTimer}s`;
+            if (currentTimer <= 0) {
+                clearInterval(quizInterval);
+                if (isHost) {
+                    revealAnswer();
+                }
+            }
+        }
+
+        function revealAnswer() {
+            const correctAnswer = quizQuestions[currentQuestionIndex].answer;
+            const optionButtons = optionsContainer.querySelectorAll('button');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+            // Host waits a bit then moves to next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                startQuestion();
+            }, 3000); // 3 seconds to show answer
+        }
+
+        function endQuiz() {
+            clearInterval(quizInterval);
+            showScreen(leaderboardScreen);
+            updateLeaderboard();
+            quizChannel.postMessage({ type: 'END_QUIZ', players: players });
+        }
+
+        function updateLeaderboard() {
+            leaderboardBody.innerHTML = '';
+            const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+            sortedPlayers.forEach((player, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${index + 1}</td><td>${player.name}</td><td>${player.score}</td>`;
+                leaderboardBody.appendChild(tr);
+            });
+        }
+
+        // Player Functions
+        playerBtn.addEventListener('click', () => {
+            isHost = false;
+            showScreen(playerJoinScreen);
+        });
+
+        joinGameBtn.addEventListener('click', () => {
+            playerName = playerNameInput.value.trim();
+            gamePin = gamePinInput.value.trim();
+
+            if (playerName && gamePin) {
+                quizChannel.postMessage({ type: 'PLAYER_JOIN', pin: gamePin, name: playerName, id: getUniquePlayerId() });
+                playerStatus.textContent = 'Attempting to join...';
+            } else {
+                playerStatus.textContent = 'Please enter your name and the game PIN.';
+            }
+        });
+
+        function selectOption(option) {
+            if (!isHost && selectedAnswer === null) {
+                selectedAnswer = option;
+                const optionButtons = optionsContainer.querySelectorAll('button');
+                optionButtons.forEach(button => {
+                    if (button.textContent === option) {
+                        button.classList.add('selected');
+                    }
+                    button.disabled = true; // Disable all options after selection
+                });
+                playerQuizStatus.textContent = 'Answer submitted!';
+                quizChannel.postMessage({ type: 'PLAYER_ANSWER', pin: gamePin, playerId: getUniquePlayerId(), answer: option, questionIndex: currentQuestionIndex });
+            }
+        }
+
+        // BroadcastChannel Message Handler
+        quizChannel.onmessage = (event) => {
+            const message = event.data;
+
+            switch (message.type) {
+                case 'HOST_CREATED':
+                    // Players can listen for this to know a host is available
+                    // For now, players explicitly join.
+                    break;
+                case 'PLAYER_JOIN':
+                    if (isHost && message.pin === gamePin) {
+                        players[message.id] = { name: message.name, score: 0 };
+                        updatePlayersList();
+                        quizChannel.postMessage({ type: 'PLAYER_JOINED_CONFIRM', playerId: message.id, pin: gamePin, hostPlayers: players });
+                    }
+                    break;
+                case 'PLAYER_JOINED_CONFIRM':
+                    if (!isHost && message.playerId === getUniquePlayerId() && message.pin === gamePin) {
+                        playerStatus.textContent = `Joined game ${message.pin}!`;
+                        waitingPlayerName.textContent = playerName;
+                        showScreen(playerWaitingScreen);
+                        // Sync players list for new joiner (optional, host will manage)
+                        players = message.hostPlayers;
+                    }
+                    break;
+                case 'START_QUIZ':
+                    if (!isHost) {
+                        quizQuestions.splice(0, quizQuestions.length, ...message.questions); // Sync questions
+                        currentQuestionIndex = 0;
+                        showScreen(quizScreen);
+                        // Player will wait for NEW_QUESTION to render
+                    }
+                    break;
+                case 'NEW_QUESTION':
+                    if (!isHost) {
+                        currentQuestionIndex = message.questionIndex;
+                        const questionData = message.question;
+                        questionText.textContent = questionData.question;
+                        optionsContainer.innerHTML = '';
+                        selectedAnswer = null;
+                        playerQuizStatus.textContent = '';
+
+                        questionData.options.forEach(option => {
+                            const button = document.createElement('button');
+                            button.textContent = option;
+                            button.addEventListener('click', () => selectOption(option));
+                            optionsContainer.appendChild(button);
+                        });
+
+                        currentTimer = questionTimer;
+                        quizTimer.textContent = `Time: ${currentTimer}s`;
+                        clearInterval(quizInterval); // Clear any existing timer
+                        quizInterval = setInterval(() => {
+                            currentTimer--;
+                            quizTimer.textContent = `Time: ${currentTimer}s`;
+                            if (currentTimer <= 0) {
+                                clearInterval(quizInterval);
+                                // Player reveals answer locally after timer, or waits for host reveal
+                                const correctAnswer = quizQuestions[currentQuestionIndex].answer;
+                                const optionButtons = optionsContainer.querySelectorAll('button');
+                                optionButtons.forEach(button => {
+                                    button.disabled = true;
+                                    if (button.textContent === correctAnswer) {
+                                        button.classList.add('correct');
+                                    }
+                                    if (button.textContent === selectedAnswer && selectedAnswer !== correctAnswer) {
+                                        button.classList.add('wrong');
+                                    }
+                                });
+                            }
+                        }, 1000);
+                    }
+                    break;
+                case 'PLAYER_ANSWER':
+                    if (isHost && message.pin === gamePin && message.questionIndex === currentQuestionIndex) {
+                        const correctAnswer = quizQuestions[currentQuestionIndex].answer;
+                        if (message.answer === correctAnswer) {
+                            players[message.playerId].score += 10; // Award points
+                        }
+                        // Host doesn't need to update UI for individual answers, just score
+                    }
+                    break;
+                case 'END_QUIZ':
+                    if (!isHost) {
+                        players = message.players;
+                        showScreen(leaderboardScreen);
+                        updateLeaderboard();
+                    }
+                    break;
+            }
+        };
+
+        playAgainBtn.addEventListener('click', () => {
+            // Reset game state and go back to welcome screen
+            gamePin = '';
+            isHost = false;
+            playerName = '';
+            players = {};
+            currentQuestionIndex = 0;
+            clearInterval(quizInterval);
+            selectedAnswer = null;
+            showScreen(welcomeScreen);
+            // Optionally, notify other tabs to reset as well
+            quizChannel.postMessage({ type: 'RESET_GAME' });
+        });
+
+        quizChannel.addEventListener('message', (event) => {
+            if (event.data.type === 'RESET_GAME' && !isHost) {
+                gamePin = '';
+                playerName = '';
+                players = {};
+                currentQuestionIndex = 0;
+                clearInterval(quizInterval);
+                selectedAnswer = null;
+                showScreen(welcomeScreen);
+            }
+        });
+
+        // Helper to get a unique ID for each player/tab instance
+        function getUniquePlayerId() {
+            let playerId = sessionStorage.getItem('eZQuizPlayerId');
+            if (!playerId) {
+                playerId = 'player_' + Math.random().toString(36).substr(2, 9);
+                sessionStorage.setItem('eZQuizPlayerId', playerId);
+            }
+            return playerId;
+        }
+
+        // Initialize player name if already set in session storage
+        const storedPlayerName = sessionStorage.getItem('eZQuizPlayerName');
+        if (storedPlayerName) {
+            playerNameInput.value = storedPlayerName;
+            playerName = storedPlayerName;
+        }
+        playerNameInput.addEventListener('change', () => {
+            sessionStorage.setItem('eZQuizPlayerName', playerNameInput.value.trim());
+            playerName = playerNameInput.value.trim();
+        });
+
+    </script>
+</body>
+</html>
